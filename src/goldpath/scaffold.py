@@ -97,7 +97,10 @@ def scaffold_service(
                 continue
             destination = target / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_text(engine.render(source.read_text(), context))
+            destination.write_text(
+                engine.render(source.read_text(encoding="utf-8"), context),
+                encoding="utf-8",
+            )
             written.append(destination)
     except Exception:
         # target was created above by this call, so everything under it is ours.
