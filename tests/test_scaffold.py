@@ -1,4 +1,8 @@
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -224,6 +228,31 @@ def test_scaffold_ignores_bytecode_in_installed_templates(tmp_path):
     )
     assert len(written) == 13
     assert not list((out / "orders-api").rglob("__pycache__"))
+
+
+def test_scaffold_fastapi_service_under_non_utf8_locale(tmp_path):
+    # Two templates contain an em dash (U+2014). On a non-UTF-8 locale (the
+    # Windows cp1252 default, or POSIX "C"/"ASCII" here), reading/writing
+    # templates without an explicit encoding must not fail or mangle it.
+    script = (
+        "import sys; sys.path.insert(0, 'src'); "
+        "from goldpath.scaffold import scaffold_service; "
+        "from goldpath.flavors import get_flavor; "
+        "scaffold_service('orders-api', get_flavor('fastapi'), sys.argv[1])"
+    )
+    env = {"PATH": os.environ.get("PATH", ""), "PYTHONUTF8": "0", "LC_ALL": "C", "LANG": "C"}
+    result = subprocess.run(
+        [sys.executable, "-c", script, str(tmp_path)],
+        cwd=Path(__file__).resolve().parent.parent,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+
+    main = (tmp_path / "orders-api" / "app" / "main.py").read_bytes()
+    assert "—".encode() in main
+    assert "{{".encode() not in main
 
 
 def test_scaffold_failure_leaves_no_partial_service(tmp_path):
