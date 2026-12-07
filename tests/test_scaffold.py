@@ -197,6 +197,15 @@ def test_scaffold_refuses_existing_directory(tmp_path):
         scaffold_service("orders-api", get_flavor("fastapi"), tmp_path)
 
 
+def test_scaffold_refuses_nonexistent_output_dir(tmp_path):
+    typo_output = tmp_path / "sevrices" / "nested" / "deep"
+    with pytest.raises(ScaffoldError):
+        scaffold_service("orders-api", get_flavor("fastapi"), typo_output)
+    # A typo'd --output must not silently create a new directory tree.
+    assert not typo_output.exists()
+    assert not (tmp_path / "sevrices").exists()
+
+
 def test_scaffold_invalid_name_raises_before_writing(tmp_path):
     with pytest.raises(ScaffoldError):
         scaffold_service("Bad Name", get_flavor("go"), tmp_path)

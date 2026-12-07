@@ -59,3 +59,13 @@ def test_new_with_output_that_is_a_file_fails_cleanly(tmp_path, capsys):
     err = capsys.readouterr().err
     assert err.startswith("error: ")
     assert "Not a directory" in err
+
+
+def test_new_with_nonexistent_output_fails_cleanly_without_creating_dirs(tmp_path, capsys):
+    typo_output = tmp_path / "sevrices" / "nested" / "deep"
+    assert main(["new", "web", "--flavor", "go", "--output", str(typo_output)]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("error: ")
+    # A typo'd --output must not silently create a new directory tree.
+    assert not typo_output.exists()
+    assert not (tmp_path / "sevrices").exists()
