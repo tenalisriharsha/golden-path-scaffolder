@@ -67,6 +67,10 @@ def scaffold_service(
     flavor's template tree is rendered through the template engine; the
     relative path structure is preserved.
 
+    *output_dir* itself may be created if missing, but only when its parent
+    already exists; a typo'd, multi-level-missing *output_dir* raises
+    ``ScaffoldError`` instead of silently creating a new directory tree.
+
     If *with_k8s* is false, the Kubernetes manifests and Grafana dashboard
     (the ``k8s/`` and ``grafana/`` subtrees) are skipped, and any
     ``{% if with_k8s %}`` sections in other templates render empty.
@@ -78,7 +82,11 @@ def scaffold_service(
     if not root.is_dir():
         raise ScaffoldError(f"template tree for flavor {flavor.name!r} not found at {root}")
 
-    target = Path(output_dir) / name
+    output_dir = Path(output_dir)
+    if not output_dir.exists() and not output_dir.parent.exists():
+        raise ScaffoldError(f"output directory does not exist: {output_dir}")
+
+    target = output_dir / name
     if target.exists():
         raise ScaffoldError(f"target directory already exists: {target}")
 
