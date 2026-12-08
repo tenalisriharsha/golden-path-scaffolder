@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "One command scaffolds a production-ready service on the golden path: Dockerfile, CI, Kubernetes, metrics, dashboards, tests."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
 
 [project.scripts]
 goldpath = "goldpath.cli:main"
