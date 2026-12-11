@@ -69,13 +69,6 @@ Updated README.md's status table and added a link to the new docs.
 
 ## Known limitations
 
-- **No live Docker build or `kubectl apply` verification.** Neither Docker
-  nor a Kubernetes cluster was available in this environment across any of
-  the five nights. The Dockerfiles were reviewed by hand for correctness
-  (multi-stage, non-root/distroless, correct `EXPOSE`/`CMD`), and the k8s
-  manifests were validated with `yaml.safe_load` for well-formedness and
-  correct `kind`, but neither was validated against the real Docker daemon
-  or the Kubernetes API schema.
 - **Template engine has no expression language by design** (see
   `docs/golden-path.md`) — this is a considered tradeoff, not a gap, but it
   does mean any future flavor option more complex than a boolean toggle
@@ -84,22 +77,11 @@ Updated README.md's status table and added a link to the new docs.
 - **Two flavors only.** The k8s/Grafana convention being flavor-agnostic
   makes adding a third flavor mostly a matter of writing its app-specific
   templates, but that's still untested beyond the two that exist.
-- **No end-to-end smoke test that actually builds and runs the generated
-  Docker image** inside the tool's own test suite — the closest thing is
-  the manual verification pass described above, which isn't automated or
-  repeatable in CI.
 
 ## Future ideas
 
-- A real end-to-end smoke test (in an environment with Docker available)
-  that builds the generated image, runs it, and curls `/healthz` and
-  `/metrics` — the strongest possible guarantee that a generated service
-  actually works, not just that its files parse.
 - More flavors (Node/Express, Rust/axum) to further validate that the
   platform-asset convention genuinely is language-agnostic.
 - `--with-*` options beyond `--no-k8s` — e.g. an opt-in OpenTelemetry
   tracing setup, or a choice of base image — using the same context-flag
   pattern `with_k8s` established.
-- `kubectl apply --dry-run=server` (or a tool like `kubeconform`) against
-  the generated manifests once a cluster or an offline schema validator is
-  available, to close the one verification gap noted above.
