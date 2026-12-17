@@ -60,6 +60,7 @@ one — a second real generated service (`inventory-svc`), built and run:
 ## Usage
 
 ```bash
+# Requires Python 3.10 or newer
 pip install -e .
 goldpath list                          # show available flavors
 goldpath new orders-api --flavor fastapi --output ./services
